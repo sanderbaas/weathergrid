@@ -267,9 +267,11 @@ object WeatherManager {
             rv.addView(R.id.rows_container, headerRv)
 
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-            val availableForDays = if (minHeight > 0) minHeight - 65 else 150
-            val maxDayRows = if (availableForDays > 0) (availableForDays / 55) else 1
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+            val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            val effectiveHeight = maxOf(minHeight, maxHeight, 230)
+            val availableForDays = effectiveHeight - 65
+            val maxDayRows = if (availableForDays > 0) (availableForDays / 55) else 3
             
             // If only 1 row fits and it's late in the evening (21:00 onwards), show Tomorrow instead of Today's expired day
             val displayDays = if (currentHour >= 21 && maxDayRows == 1 && data.days.size > 1) {
