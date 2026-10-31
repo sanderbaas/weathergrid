@@ -1,0 +1,3 @@
+• Improved widget sizing and layout scaling on modern devices and launchers (such as Google Pixel).
+• Enhanced vertical resizing support to display up to 6 forecast rows at maximum height.
+• Fixed default widget height to properly display 3 rows upon placement.
