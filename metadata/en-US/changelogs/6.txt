@@ -1,0 +1,1 @@
+• Improved contrast and legibility for freezing temperatures (≤ 0°C) on dark backgrounds using vibrant ice blue.

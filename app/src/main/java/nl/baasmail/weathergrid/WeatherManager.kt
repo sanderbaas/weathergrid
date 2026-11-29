@@ -303,7 +303,7 @@ object WeatherManager {
                         val uvIndex = day.uvIndices[i]
 
                         dayRv.setTextViewText(tempIds[i], "${temp.roundToInt()}°")
-                        dayRv.setTextColor(tempIds[i], if (temp > 0) 0xFFFF5555.toInt() else 0xFF5555FF.toInt())
+                        dayRv.setTextColor(tempIds[i], Color.parseColor(getTempColor(temp)))
                         dayRv.setViewVisibility(tempIds[i], View.VISIBLE)
                         
                         dayRv.setImageViewResource(iconIds[i], getWeatherIcon(weatherCode, isDay))
@@ -357,7 +357,7 @@ object WeatherManager {
     }
 
     private fun getTempColor(temp: Double): String {
-        return if (temp > 0) "#FF5555" else "#5555FF"
+        return if (temp > 0) "#FF5555" else "#88CCFF"
     }
 
     private fun getUvColor(uv: Double): String {
