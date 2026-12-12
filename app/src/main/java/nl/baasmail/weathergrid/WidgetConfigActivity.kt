@@ -259,6 +259,8 @@ class WidgetConfigActivity : AppCompatActivity() {
             putString("temp_unit_$appWidgetId", tempUnit)
             putString("wind_unit_$appWidgetId", windUnit)
             putString("precip_unit_$appWidgetId", precipUnit)
+            remove("cache_data_$appWidgetId")
+            remove("cache_time_$appWidgetId")
             apply()
         }
 

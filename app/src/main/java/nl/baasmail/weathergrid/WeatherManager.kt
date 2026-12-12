@@ -8,7 +8,7 @@ import android.graphics.Color
 import android.text.Html
 import android.view.View
 import android.widget.RemoteViews
-import nl.baasmail.weathergrid.data.WeatherResponse
+import nl.baasmail.weathergrid.data.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.net.URL
@@ -75,34 +75,35 @@ object WeatherManager {
 
             val currentData = response.current?.let {
                 CurrentData(
-                    temperature = it.temperature,
-                    apparentTemperature = it.apparentTemperature,
-                    humidity = it.humidity,
-                    uvIndex = it.uvIndex,
-                    weatherCode = it.weatherCode,
-                    isDay = it.isDay,
-                    windSpeed = it.windSpeed,
-                    windDirection = it.windDirection
+                    temperature = it.temperature ?: 0.0,
+                    apparentTemperature = it.apparentTemperature ?: 0.0,
+                    humidity = it.humidity ?: 0,
+                    uvIndex = it.uvIndex ?: 0.0,
+                    weatherCode = it.weatherCode ?: 0,
+                    isDay = it.isDay ?: 1,
+                    windSpeed = it.windSpeed ?: 0.0,
+                    windDirection = it.windDirection ?: 0
                 )
             }
 
-            val chunkedTemps = response.hourly.temperatures.chunked(24)
-            val chunkedCodes = response.hourly.weatherCodes.chunked(24)
-            val chunkedIsDay = response.hourly.isDay.chunked(24)
-            val chunkedSpeeds = response.hourly.windSpeeds.chunked(24)
-            val chunkedDirs = response.hourly.windDirections.chunked(24)
-            val chunkedRain = response.hourly.rain.chunked(24)
-            val chunkedSnow = response.hourly.snowfall.chunked(24)
-            val chunkedHumidities = response.hourly.humidities.chunked(24)
-            val chunkedUv = response.hourly.uvIndex.chunked(24)
-            val chunkedTimes = response.hourly.time.chunked(24)
+            val hourly = response.hourly ?: HourlyData()
+            val chunkedTemps = hourly.temperatures.map { it ?: 0.0 }.chunked(24)
+            val chunkedCodes = hourly.weatherCodes.map { it ?: 0 }.chunked(24)
+            val chunkedIsDay = hourly.isDay.map { it ?: 1 }.chunked(24)
+            val chunkedSpeeds = hourly.windSpeeds.map { it ?: 0.0 }.chunked(24)
+            val chunkedDirs = hourly.windDirections.map { it ?: 0 }.chunked(24)
+            val chunkedRain = hourly.rain.map { it ?: 0.0 }.chunked(24)
+            val chunkedSnow = hourly.snowfall.map { it ?: 0.0 }.chunked(24)
+            val chunkedHumidities = hourly.humidities.map { it ?: 0 }.chunked(24)
+            val chunkedUv = hourly.uvIndex.map { it ?: 0.0 }.chunked(24)
+            val chunkedTimes = hourly.time.chunked(24)
 
             val dayNameFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
             val dateFormatter = DateTimeFormatter.ofPattern("dd-MM", Locale.getDefault())
 
             val days = chunkedTemps.indices.map { i ->
-                val times = chunkedTimes[i]
-                val ldt = try { LocalDateTime.parse(times.first()) } catch (e: Exception) { null }
+                val times = chunkedTimes.getOrNull(i) ?: emptyList()
+                val ldt = try { LocalDateTime.parse(times.firstOrNull()) } catch (e: Exception) { null }
                 
                 val dayLabel = if (ldt != null) {
                     val name = ldt.format(dayNameFormatter).lowercase().replace(".", "")
@@ -111,17 +112,17 @@ object WeatherManager {
                 } else ""
 
                 // Aggregate hourly data into 3-hour blocks
-                val blockTemps = chunkedTemps[i].chunked(3).map { it.average() }
-                val blockSpeeds = chunkedSpeeds[i].chunked(3).map { it.average() }
-                val blockHumidities = chunkedHumidities[i].chunked(3).map { it.average().roundToInt() }
-                val blockUv = chunkedUv[i].chunked(3).map { it.average() }
+                val blockTemps = chunkedTemps[i].chunked(3).map { if (it.isNotEmpty()) it.average() else 0.0 }
+                val blockSpeeds = chunkedSpeeds[i].chunked(3).map { if (it.isNotEmpty()) it.average() else 0.0 }
+                val blockHumidities = chunkedHumidities[i].chunked(3).map { if (it.isNotEmpty()) it.average().roundToInt() else 0 }
+                val blockUv = chunkedUv[i].chunked(3).map { if (it.isNotEmpty()) it.average() else 0.0 }
                 val blockRain = chunkedRain[i].chunked(3).map { it.sum() }
                 val blockSnow = chunkedSnow[i].chunked(3).map { it.sum() }
                 
                 // For categorical data, we take the middle hour (index 1) as representative
-                val blockCodes = chunkedCodes[i].chunked(3).map { b -> b.getOrElse(1) { b[0] } }
-                val blockIsDay = chunkedIsDay[i].chunked(3).map { b -> b.getOrElse(1) { b[0] } }
-                val blockDirs = chunkedDirs[i].chunked(3).map { b -> b.getOrElse(1) { b[0] } }
+                val blockCodes = chunkedCodes[i].chunked(3).map { b -> b.getOrElse(1) { b.getOrElse(0) { 0 } } }
+                val blockIsDay = chunkedIsDay[i].chunked(3).map { b -> b.getOrElse(1) { b.getOrElse(0) { 1 } } }
+                val blockDirs = chunkedDirs[i].chunked(3).map { b -> b.getOrElse(1) { b.getOrElse(0) { 0 } } }
 
                 DayData(
                     label = dayLabel,
@@ -143,9 +144,9 @@ object WeatherManager {
                 }
             } else listOf()
 
-            val sunriseRaw = response.daily?.sunrise?.firstOrNull()
-            val sunsetRaw = response.daily?.sunset?.firstOrNull()
-            val precipProbMax = response.daily?.precipitationProbabilityMax?.firstOrNull()
+            val sunriseRaw = response.daily?.sunrise?.getOrNull(0)
+            val sunsetRaw = response.daily?.sunset?.getOrNull(0)
+            val precipProbMax = response.daily?.precipitationProbabilityMax?.getOrNull(0)
 
             WeatherData(days, times, currentData, sunriseRaw, sunsetRaw, precipProbMax)
         } catch (e: Exception) {
@@ -209,8 +210,9 @@ object WeatherManager {
             
             val dataHtml = when (mode) {
                 1 -> { // Sunrise/Sunset mode
-                    val sunrise = formatTime(context, data.sunrise)
-                    val sunset = formatTime(context, data.sunset)
+                    val hasSunEvents = data.sunrise != null && data.sunset != null && data.sunrise != data.sunset
+                    val sunrise = formatTime(context, if (hasSunEvents) data.sunrise else null)
+                    val sunset = formatTime(context, if (hasSunEvents) data.sunset else null)
                     "<font color='#FFFF88'>↑$sunrise</font>&nbsp;&nbsp;&nbsp;<font color='#FFCC88'>↓$sunset</font>"
                 }
                 2 -> { // Wind & Humidity mode
@@ -377,7 +379,7 @@ object WeatherManager {
     }
 
     private fun formatTime(context: Context, isoString: String?, includeSeconds: Boolean = false): String {
-        if (isoString == null) return "--:--"
+        if (isoString.isNullOrEmpty()) return "--:--"
         return try {
             val ldt = LocalDateTime.parse(isoString)
             val is24Hour = android.text.format.DateFormat.is24HourFormat(context)

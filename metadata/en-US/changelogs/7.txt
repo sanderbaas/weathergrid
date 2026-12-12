@@ -1,0 +1,2 @@
+• Fixed sunrise and sunset formatting for locations experiencing polar night (e.g. Narvik, Norway).
+• Fixed an issue where stale cached weather data could be displayed after updating a widget's location.

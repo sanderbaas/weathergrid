@@ -45,6 +45,8 @@ class WeatherWidget : AppWidgetProvider() {
                     putFloat("lat_$appWidgetId", lat)
                     putFloat("lon_$appWidgetId", lon)
                     putString("place_$appWidgetId", name)
+                    remove("cache_data_$appWidgetId")
+                    remove("cache_time_$appWidgetId")
                     apply()
                 }
 
@@ -101,6 +103,8 @@ class WeatherWidget : AppWidgetProvider() {
                 remove("temp_unit_$appWidgetId")
                 remove("wind_unit_$appWidgetId")
                 remove("precip_unit_$appWidgetId")
+                remove("cache_data_$appWidgetId")
+                remove("cache_time_$appWidgetId")
             }
             apply()
         }

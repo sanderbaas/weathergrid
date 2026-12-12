@@ -5,61 +5,61 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class WeatherResponse(
-    val hourly: HourlyData,
+    val hourly: HourlyData? = null,
     val current: CurrentData? = null,
     val daily: DailyData? = null
 )
 
 @Serializable
 data class DailyData(
-    val time: List<String>,
-    val sunrise: List<String>,
-    val sunset: List<String>,
+    val time: List<String> = emptyList(),
+    val sunrise: List<String?> = emptyList(),
+    val sunset: List<String?> = emptyList(),
     @SerialName("precipitation_probability_max")
-    val precipitationProbabilityMax: List<Int>
+    val precipitationProbabilityMax: List<Int?> = emptyList()
 )
 
 @Serializable
 data class CurrentData(
-    val time: String,
+    val time: String? = null,
     @SerialName("temperature_2m")
-    val temperature: Double,
+    val temperature: Double? = null,
     @SerialName("apparent_temperature")
-    val apparentTemperature: Double,
+    val apparentTemperature: Double? = null,
     @SerialName("relative_humidity_2m")
-    val humidity: Int,
+    val humidity: Int? = null,
     @SerialName("uv_index")
-    val uvIndex: Double,
+    val uvIndex: Double? = null,
     @SerialName("weather_code")
-    val weatherCode: Int,
+    val weatherCode: Int? = null,
     @SerialName("is_day")
-    val isDay: Int,
+    val isDay: Int? = null,
     @SerialName("wind_speed_10m")
-    val windSpeed: Double,
+    val windSpeed: Double? = null,
     @SerialName("wind_direction_10m")
-    val windDirection: Int
+    val windDirection: Int? = null
 )
 
 @Serializable
 data class HourlyData(
-    val time: List<String>,
+    val time: List<String> = emptyList(),
     @SerialName("temperature_2m")
-    val temperatures: List<Double>,
+    val temperatures: List<Double?> = emptyList(),
     @SerialName("weather_code")
-    val weatherCodes: List<Int>,
+    val weatherCodes: List<Int?> = emptyList(),
     @SerialName("is_day")
-    val isDay: List<Int>,
+    val isDay: List<Int?> = emptyList(),
     @SerialName("wind_speed_10m")
-    val windSpeeds: List<Double>,
+    val windSpeeds: List<Double?> = emptyList(),
     @SerialName("wind_direction_10m")
-    val windDirections: List<Int>,
-    val precipitation: List<Double>,
-    val rain: List<Double>,
-    val snowfall: List<Double>,
+    val windDirections: List<Int?> = emptyList(),
+    val precipitation: List<Double?> = emptyList(),
+    val rain: List<Double?> = emptyList(),
+    val snowfall: List<Double?> = emptyList(),
     @SerialName("precipitation_probability")
-    val precipitationProbability: List<Int>,
+    val precipitationProbability: List<Int?> = emptyList(),
     @SerialName("relative_humidity_2m")
-    val humidities: List<Int>,
+    val humidities: List<Int?> = emptyList(),
     @SerialName("uv_index")
-    val uvIndex: List<Double>,
+    val uvIndex: List<Double?> = emptyList(),
 )

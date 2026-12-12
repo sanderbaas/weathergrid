@@ -14,8 +14,8 @@ android {
         applicationId = "nl.baasmail.weathergrid"
         minSdk = 32
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.5.1"
 
         manifestPlaceholders["appName"] = "WeatherGrid"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
